@@ -1,0 +1,24 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+
+# Build
+dist/
+build/
+out/
+
+# Artifacts are usually generated (keep structure with .gitkeep)
+artifacts/*
+!artifacts/.gitkeep
+!artifacts/_runs/.gitkeep
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+Thumbs.db

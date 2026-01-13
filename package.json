@@ -1,0 +1,17 @@
+{
+  "name": "probe-repl-vault-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Repo template: Codex Exec orchestrator + skills + probe-first vault protocol (Obsidian-friendly).",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "probe": "node tools/probe/probe.mjs",
+    "probe:help": "node tools/probe/probe.mjs --help",
+    "repl": "node tools/repl/repl.mjs",
+    "repl:help": "node tools/repl/repl.mjs --help"
+  }
+}
