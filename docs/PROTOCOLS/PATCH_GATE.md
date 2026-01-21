@@ -13,11 +13,14 @@ This repo is designed for an **RLM-style “probe → patch → verify” loop**
 Related:
 - [[docs/PROTOCOLS/VAULT_PROBE]]
 - [[docs/PROTOCOLS/RUN_LOGGING]]
+- [[docs/PROTOCOLS/LANES]]
 - [[tools/repl/README]]
 
 ---
 
-## Rule: repo edits go through the patch gate
+## Rule (Slow lane): repo edits go through the patch gate
+
+Patch-gated writes are **mandatory in Slow lane** (see [[docs/PROTOCOLS/LANES]]). In Standard/Micro lanes, use the patch gate when you want an explicit diff review checkpoint.
 
 When a skill needs to **create or edit a repo file** (code, docs, durable artifacts), it should:
 
@@ -84,4 +87,3 @@ Run logs (under `artifacts/_runs/`) are often best captured via normal shell red
 - they often contain raw command output.
 
 That’s OK — the patch gate is primarily for **intentional repo edits** (code/docs/config + durable artifacts), not for capturing stdout/stderr.
-

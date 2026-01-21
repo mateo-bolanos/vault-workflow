@@ -11,6 +11,10 @@ It routes work to Skills via **Codex Exec** and enforces quality gates.
 
 Related:
 - [[docs/SKILLS_INDEX]]
+- [[docs/PROTOCOLS/LANES]]
+- [[docs/PROTOCOLS/COLLAB]]
+- [[docs/PROTOCOLS/WORKTREES]]
+- [[docs/PROTOCOLS/EXECPLAN_TEMPLATE]]
 - [[docs/PROTOCOLS/VAULT_PROBE]]
 - [[docs/PROTOCOLS/EVIDENCE]]
 - [[docs/PROTOCOLS/RUN_LOGGING]]
@@ -49,9 +53,23 @@ All skills must follow [[docs/PROTOCOLS/VAULT_PROBE]]:
 - then **open / section** only what is needed
 - cite evidence pointers (path + line ranges)
 
+### Rule 2 — Lane selection (mandatory)
+Pick a lane early and upgrade when risk increases (see [[docs/PROTOCOLS/LANES]]).
 
-### Rule 2 — Patch-gated repo edits (mandatory)
-Any **intentional repo edit** (code/docs/config + durable artifacts) MUST follow [[docs/PROTOCOLS/PATCH_GATE]]:
+- Default: **Standard**
+- Upgrade to **Slow** for risky/big work (required gates below)
+- Optional escape hatch: **Micro** for tiny, low-risk edits
+
+Recommended: run [[docs/skills/08_lane_classifier/SKILL]] after a task is defined.
+
+### Rule 3 — Collab single-writer (when used)
+Collab is a first-class **Standard lane** accelerator, but it must be run with a **single writer** (see [[docs/PROTOCOLS/COLLAB]]):
+
+- multiple helpers are **read-only**
+- the Orchestrator is the only **writer** for the working copy/worktree
+
+### Rule 4 — Patch-gated repo edits (Slow lane mandatory)
+In **Slow lane**, any **intentional repo edit** (code/docs/config + durable artifacts) MUST follow [[docs/PROTOCOLS/PATCH_GATE]]:
 
 - generate a unified diff (read-only)
 - `patch check` (policy + `git apply --check`)
@@ -59,25 +77,29 @@ Any **intentional repo edit** (code/docs/config + durable artifacts) MUST follow
 
 Exception: it’s fine to capture raw run logs under `artifacts/_runs/` via normal shell redirection/`tee`.
 
+In **Standard/Micro lanes**, patch-gating is recommended but optional; use it when you want an explicit diff review checkpoint or when scope/risk increases.
+
 ### Decision tree — Draft Mode vs Commit Mode (use repl only when needed)
 Use this to stay fast for system design, but still keep repo state consistent.
 
 - If the request is **exploration/design/examples** → **Draft Mode**: produce plan + file touch list + snippets; **no repo writes**.
-- If the request is **implement/add/refactor/fix/ship/apply** → **Commit Mode**: generate patch(es) and apply via `tools/repl/` (Rule 2).
+- If the request is **implement/add/refactor/fix/ship/apply** → **Commit Mode**:
+  - **Slow lane:** generate patch(es) and apply via `tools/repl/` (Rule 4).
+  - **Standard/Micro:** apply via `tools/repl/` (preferred) or direct writer edits.
 - If it’s ambiguous, default to **Draft Mode** and ask one question: “Draft only, or generate+apply a patch?”
 - Patch granularity: prefer **1 feature = 1 patch**, cap **≤10 files/patch**; split big work into `scaffold` → `feature` → `polish`.
 - Context hygiene: store patches under `artifacts/_runs/<ts>_<skill>/PATCH_<name>.diff`; in chat, reference patch path + touched files (don’t paste huge diffs).
 - QA trigger: run Skill 07 for high-risk changes (auth/security/config/build/db/shared UI) or when touching **>5 files**; otherwise do a light sanity check.
-- Write authority: **skills propose**, the **Orchestrator** is the only actor that runs `repl patch apply` (except raw run logs).
+- Write authority: **skills propose**, the **Orchestrator** is the only actor that applies repo edits (patch-gated or direct), except raw run logs.
 
-### Rule 3 — Outputs + summaries are mandatory
+### Rule 5 — Outputs + summaries are mandatory
 Every skill MUST:
 - write outputs under `artifacts/` (or update repo files)
 - write a short summary to: `docs/skills/<skill>/SUMMARY.md`
   - include **evidence pointers** and **commands run**
   - include links to created artifacts
 
-### Rule 4 — Run logs are mandatory
+### Rule 6 — Run logs are mandatory
 Every skill run MUST create:
 - `artifacts/_runs/<timestamp>_<skill>/`
   - `COMMANDS.md`
@@ -86,7 +108,7 @@ Every skill run MUST create:
 
 See [[docs/PROTOCOLS/RUN_LOGGING]].
 
-### Rule 5 — Reject ungrounded work
+### Rule 7 — Reject ungrounded work
 If a skill output:
 - has no evidence pointers, or
 - claims it wrote files that do not exist
@@ -101,13 +123,16 @@ If a skill output:
 ## Standard loop (recommended)
 
 1) Ensure there is a single task definition (see [[docs/skills/01_task_refiner/SKILL]]).
-2) Run repo bootstrap to create an overview (see [[docs/skills/00_bootstrap_repo/SKILL]]).
-3) Run research for the task (see [[docs/skills/02_context_researcher/SKILL]]).
-4) Build a plan (see [[docs/skills/03_plan_builder/SKILL]]).
-5) Execute changes (see [[docs/skills/04_change_executor/SKILL]]).
-6) Run tests (see [[docs/skills/05_test_runner/SKILL]]).
-7) QA review for high-risk changes (see [[docs/skills/07_qa_review/SKILL]]).
-8) Stop when exit criteria are met.
+2) Select a lane (see [[docs/PROTOCOLS/LANES]]; optionally run [[docs/skills/08_lane_classifier/SKILL]]).
+3) **If Slow lane:** create a worktree + write an ExecPlan before edits (see [[docs/PROTOCOLS/WORKTREES]] + [[docs/PROTOCOLS/EXECPLAN_TEMPLATE]]).
+4) Run repo bootstrap to create an overview (see [[docs/skills/00_bootstrap_repo/SKILL]]).
+5) Run research for the task (see [[docs/skills/02_context_researcher/SKILL]]).
+6) **Standard lane optional:** coordinate Collab helpers (see [[docs/skills/09_collab_coordinator/SKILL]]).
+7) Build a plan (see [[docs/skills/03_plan_builder/SKILL]]).
+8) Execute changes (see [[docs/skills/04_change_executor/SKILL]]).
+9) Run tests (see [[docs/skills/05_test_runner/SKILL]]).
+10) QA review for high-risk changes (see [[docs/skills/07_qa_review/SKILL]]).
+11) Stop when exit criteria are met.
 
 ---
 

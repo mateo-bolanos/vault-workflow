@@ -14,7 +14,8 @@ Global rules:
 - [[docs/PROTOCOLS/VAULT_PROBE]]
 - [[docs/PROTOCOLS/EVIDENCE]]
 - [[docs/PROTOCOLS/RUN_LOGGING]]
-- [[docs/PROTOCOLS/PATCH_GATE]]
+- [[docs/PROTOCOLS/LANES]]
+- [[docs/PROTOCOLS/PATCH_GATE]] (Slow lane mandatory)
 
 ---
 
@@ -141,6 +142,38 @@ Outputs:
 Invoke:
 ```bash
 codex exec --skill docs/skills/07_qa_review
+```
+
+---
+
+## Skill 08 — Lane Classifier
+Path: `docs/skills/08_lane_classifier/`  
+Link: [[docs/skills/08_lane_classifier/SKILL]]  
+Purpose: choose Standard vs Slow (or Micro) and spell out required gates.  
+Outputs:
+- `docs/notes/<task_slug>_lane.md`
+- `artifacts/lane_decision.json`
+- `docs/skills/08_lane_classifier/SUMMARY.md`
+
+Invoke:
+```bash
+codex exec --skill docs/skills/08_lane_classifier
+```
+
+---
+
+## Skill 09 — Collab Coordinator
+Path: `docs/skills/09_collab_coordinator/`  
+Link: [[docs/skills/09_collab_coordinator/SKILL]]  
+Purpose: coordinate Codex Collab helpers (read-only) and synthesize findings for the single writer.  
+Outputs:
+- `docs/notes/<task_slug>_collab.md`
+- `artifacts/collab_summary.json`
+- `docs/skills/09_collab_coordinator/SUMMARY.md`
+
+Invoke:
+```bash
+codex exec --skill docs/skills/09_collab_coordinator
 ```
 
 ---
